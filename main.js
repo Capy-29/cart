@@ -42,11 +42,13 @@ class Cart{
         document.getElementById("total").textContent = `total: ${final_price}`;
     }
 
-    add(itemId){
+    add(itemId, element){
         this.content[itemId] += 1;
-        this.totalPrice += catalog[itemId]["price"]
+        const item = catalog[itemId]
+        this.totalPrice += item["price"]
         this.update();
-        updateScreen(selector);
+        
+        if(this.content[itemId])
     }
 
     remove(itemId){
@@ -88,30 +90,18 @@ const response = get("catalog.json").then((value) => {
             tag_map[tag].push(item["index"]);
         }
     }
-    updateScreen();
+    loadScreen();
     updateFilder();
 })
 
 var cards;
-function updateScreen(selector = false){
-    screen.innerHTML="";
-    let items;
-    if(selector){
-        items = new Set();  
-        for(item_id of selector){
-            items.add(catalog[item_id]);
-        }
-    }
-    else{
-        items = catalog;
-    }
-
+function loadScreen(){
     cards = {};
-    for(const item of items){
+    for(const item of catalog){
         const template = document.createElement("template");
         template.insertAdjacentHTML("beforeend",
 `
-<div class = "item";>
+<div class = "item" data-index = ${item["index"]}>
     <div class="image_container">
         <img src="${item["image"]}" alt="Item">
     </div>
@@ -126,7 +116,7 @@ function updateScreen(selector = false){
         if(cart.content[item["index"]] < item["stock"]){
             const buyButton = document.createElement("button");
             buyButton.addEventListener("click", (e) =>{
-                cart.add(item["index"]);
+                cart.add(item["index"], html);
             })
             buyButton.textContent = "Add to cart";
             html.appendChild(buyButton);
@@ -142,6 +132,26 @@ function updateScreen(selector = false){
         cards[item["index"]] = html;
     }
 }
+
+function updateScreen(selector){
+    if(selector.length != 0){
+        for(const child of screen.children){
+            const index = child.getAttribute("data-index");
+            if(selector.includes(+index)){
+                child.style.display = "block";
+            }
+            else{
+                child.style.display = "none";
+            }
+        }
+    }
+    else{
+        for(const child of screen.children){
+            child.style.display = "block";
+        }
+    }
+}
+
 function updateFilder(){
     const field = document.getElementById("filter_search__field");
     for(const tag of Object.keys(tag_map)){
@@ -169,12 +179,7 @@ filderForm.addEventListener("submit", (event) => {
             items.push(...tag_map[checkbox.value]);
         }
     }
-    if(items.length === 0){
-        updateScreen(false)
-    }
-    else{
-        updateScreen(items);
-    }
+    updateScreen(items);
     selector = items;
 })
 
