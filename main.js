@@ -48,7 +48,7 @@ class Cart{
         this.totalPrice += item["price"]
         this.update();
         
-        if(this.content[itemId])
+        //if(this.content[itemId])
     }
 
     remove(itemId){
@@ -179,8 +179,14 @@ filderForm.addEventListener("submit", (event) => {
             items.push(...tag_map[checkbox.value]);
         }
     }
-    updateScreen(items);
-    selector = items;
+    if(items.length === 0){
+        updateScreen(false);
+        selector = false;
+    }
+    else{
+        updateScreen(items);
+        selector = items;
+    }
 })
 
 const cartSwitch = document.getElementById("filderSwitch");
