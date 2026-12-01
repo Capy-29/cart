@@ -48,14 +48,30 @@ class Cart{
         this.totalPrice += item["price"]
         this.update();
         
-        //if(this.content[itemId])
+        if(this.content[itemId] >= item["stock"]){
+            element.getElementsByTagName("button")[0].remove();
+
+            const error = document.createElement("p");
+            error.setAttribute("class", "error");
+            error.textContent = "out of stock!";
+            element.appendChild(error);
+        }
     }
 
-    remove(itemId){
+    remove(itemId, element){
         this.content[itemId] -= 1;
-        this.totalPrice -= catalog[itemId]["price"]
+        const item = catalog[itemId]
+        this.totalPrice -= item["price"]
         this.update();
-        updateScreen(selector);
+
+        if(this.content[itemId] < item["stock"]){
+            const buyButton = document.createElement("button");
+            buyButton.addEventListener("click", (e) =>{
+                cart.add(item["index"], element);
+            })
+            buyButton.textContent = "Add to cart";
+            element.appendChild(buyButton);
+        }
     }
 }
 
