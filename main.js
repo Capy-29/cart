@@ -42,13 +42,14 @@ class Cart{
         document.getElementById("total").textContent = `total: ${final_price}`;
     }
 
-    add(itemId, element){
+    add(itemId){
         this.content[itemId] += 1;
         const item = catalog[itemId]
         this.totalPrice += item["price"]
         this.update();
         
         if(this.content[itemId] >= item["stock"]){
+            const element = cards[itemId];
             element.getElementsByTagName("button")[0].remove();
 
             const error = document.createElement("p");
@@ -58,19 +59,25 @@ class Cart{
         }
     }
 
-    remove(itemId, element){
+    remove(itemId){
         this.content[itemId] -= 1;
         const item = catalog[itemId]
         this.totalPrice -= item["price"]
         this.update();
 
         if(this.content[itemId] < item["stock"]){
-            const buyButton = document.createElement("button");
-            buyButton.addEventListener("click", (e) =>{
-                cart.add(item["index"], element);
-            })
-            buyButton.textContent = "Add to cart";
-            element.appendChild(buyButton);
+            const element = cards[itemId];
+            const error = element.querySelector(".error");
+
+            if(error){
+                error?.remove();
+                const buyButton = document.createElement("button");
+                buyButton.addEventListener("click", (e) =>{
+                    cart.add(item["index"]);
+                })
+                buyButton.textContent = "Add to cart";
+                element.appendChild(buyButton);
+            }
         }
     }
 }
@@ -132,7 +139,7 @@ function loadScreen(){
         if(cart.content[item["index"]] < item["stock"]){
             const buyButton = document.createElement("button");
             buyButton.addEventListener("click", (e) =>{
-                cart.add(item["index"], html);
+                cart.add(item["index"]);
             })
             buyButton.textContent = "Add to cart";
             html.appendChild(buyButton);
@@ -195,14 +202,7 @@ filderForm.addEventListener("submit", (event) => {
             items.push(...tag_map[checkbox.value]);
         }
     }
-    if(items.length === 0){
-        updateScreen(false);
-        selector = false;
-    }
-    else{
-        updateScreen(items);
-        selector = items;
-    }
+    updateScreen(items);
 })
 
 const cartSwitch = document.getElementById("filderSwitch");
